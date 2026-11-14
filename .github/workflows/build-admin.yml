@@ -129,7 +129,7 @@ jobs:
           source = gradle.read_text()
           marker = "// CARACAL: disable broken release lint analyzer"
           if marker not in source:
-              source += "\\n\\n" + marker + "\\ntasks.configureEach {\\n    if (name == \\\"lintVitalAnalyzeRelease\\\") {\\n        enabled = false\\n    }\\n}\\n"
+              source += "\n\n" + marker + "\ntasks.configureEach {\n    if (name == \"lintVitalAnalyzeRelease\") {\n        enabled = false\n    }\n}\n"
               gradle.write_text(source)
           print(f"Configured lint workaround in {gradle}; APK compilation remains enabled.")
           PY
