@@ -144,27 +144,11 @@ Deno.serve(async (req) => {
 
     if (profileError) throw profileError;
 
-    // Send a one-time email code. The admin must verify it and set a personal password.
-    // CARACAL ADMIN production origin is fixed to prevent localhost and open redirects.
-    const allowedAdminOrigin = "https://caracal-admin.hamed-soltani714.workers.dev";
-    const requestedRedirect = String(body.redirectTo || allowedAdminOrigin).trim();
-    let parsedRedirect: URL;
-    try {
-      parsedRedirect = new URL(requestedRedirect);
-    } catch {
-      return json({ success: false, error: "Invalid admin redirect URL." }, 400);
-    }
-    if (parsedRedirect.origin !== allowedAdminOrigin || parsedRedirect.username || parsedRedirect.password) {
-      return json({ success: false, error: "Admin redirect must use the official CARACAL ADMIN website." }, 400);
-    }
-    const emailRedirectTo = allowedAdminOrigin + "/?flow=activate";
-
+    // Send a numeric one-time code. The manager opens the admin panel separately,
+    // enters this code, and chooses their own password. No magic-link redirect is used.
     const { error: otpError } = await authClient.auth.signInWithOtp({
       email,
-      options: {
-        shouldCreateUser: false,
-        ...(emailRedirectTo ? { emailRedirectTo } : {}),
-      },
+      options: { shouldCreateUser: false },
     });
     if (otpError) {
       const message = String(otpError.message || "");
